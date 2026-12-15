@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tudi Holiday Games · Live</title>
+<style>
+  :root { --blue: #7fc4ff; --gold: #F5C518; --red: #8E1838; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #040813; color: #fff; font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  body { background: radial-gradient(120% 80% at 50% 0%, #16294f 0%, #060b19 60%); }
+  .grid-bg { position: fixed; inset: 0; background-image: linear-gradient(rgba(127,196,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(127,196,255,0.06) 1px, transparent 1px); background-size: 48px 48px; pointer-events: none; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 1.6vh 3vw; }
+  h1 { margin: 0; font-size: clamp(1.4rem, 3.6vw, 3.4rem); letter-spacing: 0.08em; text-transform: uppercase; text-shadow: 0 0 26px rgba(127,196,255,0.6); }
+  h1 b { color: var(--gold); }
+  .live { display: flex; align-items: center; gap: 0.6em; font-size: clamp(0.8rem, 1.6vw, 1.5rem); color: #9fd4ff; }
+  .dot { width: 0.8em; height: 0.8em; border-radius: 50%; background: #3ee0a2; box-shadow: 0 0 12px #3ee0a2; animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+  main { display: grid; grid-template-columns: 1.6fr 1fr; gap: 2.4vw; padding: 0 3vw 3vh; height: calc(100% - 9vh); }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; overflow-y: auto; } html, body { overflow: auto; } }
+  .panel { border: 1px solid rgba(127,196,255,0.35); border-radius: 22px; background: rgba(8,16,38,0.72); box-shadow: 0 0 32px rgba(70,130,255,0.15) inset; padding: 2vh 2vw; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+  .panel h2 { margin: 0 0 1.2vh; font-size: clamp(0.9rem, 1.8vw, 1.7rem); text-transform: uppercase; letter-spacing: 0.14em; color: var(--blue); }
+  .rows { display: flex; flex-direction: column; gap: 0.9vh; min-height: 0; }
+  .row { display: flex; align-items: center; gap: 1.2vw; padding: 0.8vh 1.2vw; border-radius: 16px; background: rgba(255,255,255,0.06); transition: transform 0.6s, background 0.6s; animation: slide 0.5s both; }
+  .row.r1 { background: linear-gradient(90deg, rgba(245,197,24,0.35), rgba(245,197,24,0.08)); box-shadow: 0 0 24px rgba(245,197,24,0.35); }
+  .row.r2 { background: linear-gradient(90deg, rgba(200,215,235,0.3), rgba(200,215,235,0.06)); }
+  .row.r3 { background: linear-gradient(90deg, rgba(210,140,80,0.3), rgba(210,140,80,0.06)); }
+  @keyframes slide { from { opacity: 0; transform: translateX(-24px); } }
+  .rank { width: 2.2em; font-weight: 900; font-size: clamp(1rem, 2.4vw, 2.4rem); color: var(--gold); text-align: center; }
+  .face { width: clamp(38px, 6.4vh, 80px); height: clamp(38px, 6.4vh, 80px); border-radius: 50%; overflow: hidden; border: 2px solid var(--blue); background: #0b1630; flex: none; }
+  .r1 .face { border-color: var(--gold); box-shadow: 0 0 16px rgba(245,197,24,0.7); }
+  .face svg { width: 100%; height: 100%; display: block; }
+  .name { flex: 1; font-weight: 800; font-size: clamp(0.95rem, 2.3vw, 2.2rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .score { font-weight: 900; font-size: clamp(0.95rem, 2.3vw, 2.2rem); color: #cfe6ff; font-variant-numeric: tabular-nums; }
+  .side { display: flex; flex-direction: column; gap: 2vh; min-height: 0; }
+  .side .panel { flex: 1; }
+  .big { font-size: clamp(1.6rem, 4.4vw, 4.4rem); font-weight: 900; color: var(--gold); line-height: 1; }
+  .sub { color: #9fd4ff; font-size: clamp(0.8rem, 1.5vw, 1.4rem); margin-top: 0.6vh; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1vw; text-align: center; }
+  .spot { text-align: center; }
+  .spot .face { width: clamp(60px, 12vh, 140px); height: clamp(60px, 12vh, 140px); margin: 0 auto 1vh; }
+  .empty { color: #6f86a8; font-size: clamp(0.8rem, 1.5vw, 1.3rem); }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<header>
+  <h1>Tudi <b>Holiday</b> Games</h1>
+  <div class="live"><span class="dot"></span><span id="clock">LIVE</span></div>
+</header>
+<main>
+  <section class="panel"><h2>Leaderboard</h2><div class="rows" id="board"></div></section>
+  <div class="side">
+    <section class="panel"><h2>Party stats</h2>
+      <div class="stats">
+        <div><div class="big" id="sPlayers">0</div><div class="sub">players</div></div>
+        <div><div class="big" id="sPlays">0</div><div class="sub">games played</div></div>
+        <div><div class="big" id="sDuels">0</div><div class="sub">duels won</div></div>
+      </div>
+    </section>
+    <section class="panel"><h2>Duel champions</h2><div class="rows" id="duels"></div></section>
+    <section class="panel"><h2 id="spotTitle">Game spotlight</h2><div class="spot" id="spot"></div></section>
+  </div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/registry.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/difficulty.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/vendor/dicebear-avataaars.js"></script>
+<script src="js/avatar.js"></script>
+<script src="js/character-picker.js"></script>
+<script src="js/costume-art.js"></script>
+<script src="js/costumes.js"></script>
+<script src="js/buddies.js"></script>
+<script>
+(function () {
+  var cfg = window.TudiConfig || {};
+  var root = String(cfg.DATABASE_URL || '').replace(/\/+$/, '') + '/' + encodeURIComponent(cfg.EVENT || 'party');
+  function get(path) { return fetch(root + path + '.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
+  function face(av) { var d = document.createElement('span'); d.className = 'face'; try { d.innerHTML = Tudi.avatar.render(av); } catch (e) {} return d; }
+  function fmt(n) { return Math.round(n).toLocaleString(); }
+  function row(i, name, av, score) {
+    var r = document.createElement('div'); r.className = 'row r' + (i + 1);
+    var rk = document.createElement('span'); rk.className = 'rank'; rk.textContent = i + 1;
+    var nm = document.createElement('span'); nm.className = 'name'; nm.textContent = name;
+    var sc = document.createElement('span'); sc.className = 'score'; sc.textContent = score;
+    r.appendChild(rk); if (av) r.appendChild(face(av)); r.appendChild(nm); r.appendChild(sc);
+    return r;
+  }
+  var spotIdx = 0, lastPlayers = {};
+  var SPOT = [];
+  function weight(g) { try { return Tudi.levels.weight(g); } catch (e) { return 1; } }
+  function title(g) { var m = { 'whack-gremlin': 'Gremlin Whack', 'cane-snake': 'Candy Cane Snake', 'avatar-dash': 'Avatar Dash', snowflakes: 'Catch the Snowflakes', 'word-scramble': 'Word Unscramble', memory: 'Memory Match', 'wire-up': 'Wire It Up', 'duct-maze': 'Duct Maze', thermostat: 'Hit the Temp', trivia: 'Tudi Trivia', 'sketch-reveal': 'Sketch Reveal', 'whats-missing': "What's Missing?", 'spot-difference': 'Spot the Difference', whodunit: 'Holiday Whodunit', 'guess-santa': 'Guess the Santa', 'filter-swap': 'Filter Sort', 'candy-jar': 'Candy Jar Guess', 'truck-jam': 'Tudi Truck Jam', 'square-up': 'Picture Puzzle', 'picture-groups': 'Picture Groups', 'star-artist': 'Star Artist', 'pin-branches': 'Pin the Branches', 'connect-four': 'Connect Four' }; return m[g] || g; }
+  function paint(players, duels) {
+    var list = Object.keys(players || {}).map(function (id) {
+      var p = players[id] || {}; var total = 0, plays = 0;
+      Object.keys(p.scores || {}).forEach(function (g) { total += (p.scores[g].best || 0) * weight(g); plays += p.scores[g].plays || 0; });
+      total += (p.duelWins || 0) * 150; plays += p.duelWins || 0;
+      return { id: id, name: p.name, avatar: p.avatar, total: total, plays: plays, scores: p.scores || {}, wins: p.duelWins || 0 };
+    }).filter(function (p) { return p.name && p.plays > 0; }).sort(function (a, b) { return b.total - a.total; });
+    var board = document.getElementById('board'); board.innerHTML = '';
+    var max = Math.max(5, Math.min(10, Math.floor(window.innerHeight / 78)));
+    list.slice(0, max).forEach(function (p, i) { board.appendChild(row(i, p.name, p.avatar, fmt(p.total))); });
+    if (!list.length) board.innerHTML = '<p class="empty">Waiting for the first scores…</p>';
+    var plays = 0, wins = 0; list.forEach(function (p) { plays += p.plays; wins += p.wins; });
+    document.getElementById('sPlayers').textContent = Object.keys(players || {}).length;
+    document.getElementById('sPlays').textContent = plays;
+    var dl = Object.keys(duels || {}).map(function (k) { return duels[k]; }).filter(Boolean).sort(function (a, b) { return (b.wins || 0) - (a.wins || 0); });
+    var dwins = 0; dl.forEach(function (d) { dwins += d.wins || 0; });
+    document.getElementById('sDuels').textContent = dwins;
+    var dbox = document.getElementById('duels'); dbox.innerHTML = '';
+    dl.slice(0, 4).forEach(function (d, i) { dbox.appendChild(row(i, d.name, (list.filter(function (p) { return p.name === d.name; })[0] || {}).avatar, d.wins + (d.wins === 1 ? ' win' : ' wins'))); });
+    if (!dl.length) dbox.innerHTML = '<p class="empty">No duels yet. Challenge a friend!</p>';
+    // spotlight: best player per game, rotating
+    var best = {};
+    list.forEach(function (p) { Object.keys(p.scores).forEach(function (g) { var s = p.scores[g].best || 0; if (s > 0 && (!best[g] || s > best[g].s)) best[g] = { s: s, p: p }; }); });
+    SPOT = Object.keys(best).map(function (g) { return { g: g, s: best[g].s, p: best[g].p }; });
+  }
+  function spot() {
+    var box = document.getElementById('spot');
+    if (!SPOT.length) { box.innerHTML = '<p class="empty">Top players of each game show up here.</p>'; return; }
+    var x = SPOT[spotIdx % SPOT.length]; spotIdx += 1;
+    document.getElementById('spotTitle').textContent = title(x.g) + ' · best score';
+    box.innerHTML = ''; box.appendChild(face(x.p.avatar));
+    var n = document.createElement('div'); n.className = 'name'; n.style.textAlign = 'center'; n.textContent = x.p.name; box.appendChild(n);
+    var s = document.createElement('div'); s.className = 'big'; s.textContent = fmt(x.s); box.appendChild(s);
+  }
+  function tick() {
+    Promise.all([get('/players'), get('/duelwins')]).then(function (r) { paint(r[0], r[1]); });
+    document.getElementById('clock').textContent = 'LIVE · ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+  tick(); setInterval(tick, 4000); setInterval(spot, 6000); setTimeout(spot, 1500);
+})();
+</script>
+</body>
+</html>
