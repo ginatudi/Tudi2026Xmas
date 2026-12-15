@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Share your party photos · Tudi</title>
+<link rel="icon" href="assets/favicon.svg">
+<style>
+  :root { --red:#A21C37; --ice:#bfe0ff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { min-height:100vh; font-family:"Avenir Next","Segoe UI",system-ui,sans-serif; color:#fff; -webkit-font-smoothing:antialiased;
+    background:radial-gradient(120% 80% at 50% -10%,#1b3a8c 0%,#0c1b4a 40%,#050c26 80%); padding:max(20px,env(safe-area-inset-top)) 18px 40px; }
+  main { max-width:520px; margin:0 auto; display:flex; flex-direction:column; gap:16px; text-align:center; }
+  .logo { width:72px; height:72px; border-radius:18px; margin:6px auto 0; box-shadow:0 0 30px rgba(90,169,255,.5); }
+  h1 { font-size:2rem; line-height:1.05; letter-spacing:.02em; }
+  .lead { color:#cfe3ff; font-size:1.05rem; line-height:1.4; }
+  .pick { display:block; position:relative; padding:20px; border-radius:18px; background:var(--red); font-weight:700; font-size:1.35rem; cursor:pointer;
+    box-shadow:0 8px 30px rgba(0,0,0,.4); -webkit-tap-highlight-color:transparent; }
+  .pick:active { transform:scale(.98); }
+  .pick input { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; }
+  .pick small { display:block; font-weight:400; font-size:.85rem; opacity:.9; margin-top:4px; }
+  .fields { display:grid; gap:10px; text-align:left; }
+  label { font-size:.8rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ice); display:grid; gap:6px; }
+  input[type=text] { font:inherit; font-size:1.1rem; padding:13px 14px; border-radius:12px; border:1px solid rgba(191,224,255,.5); background:rgba(5,12,38,.8); color:#fff; width:100%; }
+  .rows { display:grid; gap:8px; }
+  .row { display:flex; align-items:center; gap:12px; padding:8px; border-radius:12px; background:rgba(18,40,106,.6); border:1px solid rgba(191,224,255,.25); text-align:left; }
+  .row img { width:52px; height:52px; border-radius:8px; object-fit:cover; background:#0b1636; }
+  .row span { flex:1; font-size:.95rem; }
+  .ok { color:#3ee0a2; } .bad { color:#ff8a9a; }
+  .note { font-size:.8rem; color:#9fb8dd; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="assets/icon-192.png" alt="Tudi">
+  <h1>Share your photos</h1>
+  <p class="lead">Snap or pick photos from the party. They pop up on the big screen within a minute.</p>
+  <label class="pick"><input type="file" id="f" accept="image/*" multiple>Take or choose photos<small>You can pick several at once</small></label>
+  <div class="fields">
+    <label>Your name (optional)<input type="text" id="name" maxlength="30" autocomplete="given-name" placeholder="So we know who to cheer"></label>
+    <label>Caption (optional)<input type="text" id="cap" maxlength="60" placeholder="Say something funny"></label>
+  </div>
+  <div class="rows" id="rows"></div>
+  <p class="note">Photos are shared with everyone at the party on the big screen. Keep it fun and family friendly.</p>
+</main>
+<script src="js/config.js"></script>
+<script>
+(function () {
+  var cfg = window.TudiConfig || {}, q = new URLSearchParams(location.search);
+  var root = String(cfg.DATABASE_URL || '').replace(/\/+$/, '') + '/' + encodeURIComponent(q.get('event') || cfg.EVENT || 'party');
+  var MAX = 1500, QUALITY = .74, LIMIT = 40;
+  var nameEl = document.getElementById('name'), capEl = document.getElementById('cap'), rows = document.getElementById('rows');
+  try { nameEl.value = localStorage.getItem('tudiUpName') || ''; } catch (e) {}
+
+  function shrink(file) {
+    return new Promise(function (res, rej) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var s = Math.min(1, MAX / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.round(im.naturalWidth * s), h = Math.round(im.naturalHeight * s);
+        var c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h);
+        URL.revokeObjectURL(u); res({ data: c.toDataURL('image/jpeg', QUALITY), w: w, h: h });
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('That file is not a photo I can read')); };
+      im.src = u;
+    });
+  }
+  function count() { try { return +localStorage.getItem('tudiUpCount') || 0; } catch (e) { return 0; } }
+  function bump() { try { localStorage.setItem('tudiUpCount', String(count() + 1)); } catch (e) {} }
+
+  function sendFile(file, name, cap, row) {
+    var st = row && row.querySelector('span');
+    function say(t, cls) { if (st) { st.textContent = t; st.className = cls || ''; } }
+    if (count() >= LIMIT) { say('Photo limit reached on this phone. Thank you!', 'bad'); return Promise.resolve(false); }
+    say('Getting it ready…');
+    return shrink(file).then(function (p) {
+      say('Sending…');
+      return fetch(root + '/photos.json', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ d: p.data, w: p.w, h: p.h, n: name || '', c: cap || '', at: Date.now() }) });
+    }).then(function (r) { if (!r.ok) throw new Error('Could not send (' + r.status + ')'); bump(); say('Sent! Watch the big screen.', 'ok'); return true; })
+      .catch(function (e) { say((e && e.message) || 'Something went wrong. Try again.', 'bad'); return false; });
+  }
+
+  document.getElementById('f').addEventListener('change', function (e) {
+    var files = Array.prototype.slice.call(e.target.files || []), name = nameEl.value.trim(), cap = capEl.value.trim();
+    try { localStorage.setItem('tudiUpName', name); } catch (x) {}
+    files.forEach(function (f, i) {
+      var row = document.createElement('div'); row.className = 'row';
+      var th = document.createElement('img'); th.src = URL.createObjectURL(f); var sp = document.createElement('span'); row.appendChild(th); row.appendChild(sp); rows.insertBefore(row, rows.firstChild);
+      sendFile(f, name, i === 0 ? cap : '', row);
+    });
+    capEl.value = ''; e.target.value = '';
+  });
+  window.TudiUpload = { sendFile: sendFile };
+})();
+</script>
+</body>
+</html>
