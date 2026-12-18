@@ -104,7 +104,7 @@
     'avatar-dash': how('Tap to jump, tap again to double jump. Land on gremlins!', 'tap'),
     'filter-swap': how('Tap a rack, tap where it goes. Same size only!', 'tap'),
     'roof-hoist': how('Time the claw over the right box and tap. Careful, it can slip!', 'tap'),
-    'whack-gremlin': how('Tap the gremlins. Leave the elf hats alone.', 'tap'),
+    'whack-gremlin': how('Tap the grey gremlins. Leave everything else alone.', 'tap'),
     'cane-snake': how('Swipe to steer. Eat canes, do not crash.', 'tap'),
     'word-scramble': how('Tap the letters in order to spell the word.', 'tap'),
     'connect-four': how('Drop discs. Get four in a row first.', 'tap')

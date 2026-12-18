@@ -1355,3 +1355,33 @@ body { position: fixed; inset: 0; width: 100%; overflow: hidden; -webkit-text-si
   .results .result-actions { gap: 6px !important; }
   .results .result-actions .btn { min-height: 44px !important; padding: 4px 10px !important; font-size: 0.82rem !important; }
 }
+
+/* ===== 2026-12-18b Quick Run screens on phones: between-game screen was cut off and could not scroll ===== */
+.run-splash { overflow-y: auto !important; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.run-splash .splash-cast { flex: none; width: 84px; height: 84px; margin: 0 auto; border-radius: 50%; overflow: hidden; }
+.run-splash .splash-cast > *, .run-splash .splash-cast .cast, .run-splash .splash-cast .cast-plain, .run-splash .splash-cast svg, .run-splash .splash-cast img {
+  width: 100% !important; height: 100% !important; max-width: none !important; aspect-ratio: 1 / 1; object-fit: contain; margin: 0 !important;
+}
+.run-splash .btn { flex: none; }
+@media (max-height: 880px) and (max-width: 700px) {
+  .run-splash { gap: 4px !important; }
+  .run-splash .race-lane, .play .race-lane { display: none !important; }
+  .run-splash .level-badge { padding: 2px 12px !important; font-size: 0.8rem !important; margin: 0 auto !important; }
+  .run-splash .star-line { font-size: 1.1rem !important; line-height: 1 !important; margin: 0 !important; }
+  .run-splash .eyebrow { margin: 0 !important; }
+  .run-splash .score-num { font-size: 2.4rem !important; line-height: 1 !important; margin: 0 !important; }
+  .run-splash .score-break li { padding: 2px 0 !important; font-size: 0.85rem !important; }
+  .run-splash .lede, .run-splash .fine, .run-splash .timer-readout { font-size: 0.85rem !important; margin: 0 !important; }
+}
+
+/* "Tap your name on this device" list: small avatar, name on the side */
+.player-list { display: flex; flex-direction: column; gap: 8px; }
+.player-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.player-row .player-main { flex: 1; min-width: 0; display: flex !important; flex-direction: row !important; align-items: center; gap: 12px; padding: 8px 12px !important; text-align: left; }
+.player-row .avatar-frame, .player-row .avatar-frame-sm, .player-main .avatar-frame, .player-main .avatar-frame-sm {
+  width: 52px !important; height: 52px !important; min-height: 0 !important; flex: none; border-radius: 50% !important; overflow: hidden; padding: 0 !important;
+}
+.player-main .avatar-frame .cast, .player-main .avatar-frame svg, .player-main .avatar-frame img, .player-main .avatar-frame .buddy-fig { width: 100% !important; height: 100% !important; aspect-ratio: 1 / 1; max-width: none !important; }
+.player-main .player-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.player-main .player-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.player-main .fine { margin: 0; font-size: 0.8rem; white-space: nowrap; }
