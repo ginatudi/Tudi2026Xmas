@@ -272,7 +272,10 @@
 
   function renderScreen() {
     var screen = document.getElementById('screen');
+    var keepScroll = renderScreen.lastView === state.view ? screen.scrollTop : 0;
+    renderScreen.lastView = state.view;
     screen.innerHTML = '';
+    screen.scrollTop = 0;
     var view;
     if (!state.player && state.view !== 'welcome') state.view = 'welcome';
     if (state.view === 'hub') view = renderHub();
@@ -292,6 +295,8 @@
     document.body.classList.toggle('age-xl', !!(state.player && state.player.age >= 3 && state.player.age <= 6));
     syncTabs();
     if (screen.focus) screen.focus({ preventScroll: true });
+    screen.scrollTop = keepScroll;
+    window.scrollTo(0, 0);
   }
 
   function bootSequence() {
