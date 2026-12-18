@@ -94,7 +94,7 @@
       var landedAngle = null;
       var shownAt = 0;
       var results = [];
-      var blind = level >= 6;
+      var blind = level >= 8;
       var runStart = 0;
 
       var goal = Tudi.ui.el('p', { class: 'prompt', text: 'Stop on 72°F' });
@@ -234,7 +234,7 @@
         ctx2d.lineTo(cx + Math.cos(ta) * (r + 12), cy + Math.sin(ta) * (r + 12));
         ctx2d.strokeStyle = '#3ddc84'; ctx2d.lineWidth = 3; ctx2d.stroke();
         var fade = 1;
-        if (blind && running) fade = Math.max(0, Math.min(1, 1.4 - (performance.now() - runStart) / 700));
+        if (blind && running) fade = Math.max(0, Math.min(1, 1.8 - (performance.now() - runStart) / 1000));
         ctx2d.globalAlpha = fade;
         var na = (angle - 90) * Math.PI / 180;
         ctx2d.beginPath();

@@ -1332,3 +1332,26 @@ body[data-view="play"] #screen > .play { width: 100%; box-sizing: border-box; }
 .podium-step { text-align: center; padding: 4px 2px; min-height: 0; }
 .podium-name { margin: 0; font-weight: 800; font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .podium-step .fine { margin: 0; font-size: 0.75rem; }
+
+/* ===== 2026-12-18 phone-frame fixes ===== */
+/* Older iPhones/Androids do not know dvh: fall back to 100% of the screen and never let the page itself scroll. */
+html, body { height: 100%; overscroll-behavior: none; }
+body { position: fixed; inset: 0; width: 100%; overflow: hidden; -webkit-text-size-adjust: 100%; }
+.app { height: 100%; min-height: 0; }
+@supports (height: 100dvh) { .app { height: 100dvh; } }
+#screen { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+/* Results screen: compact on every phone (was only phones under 720px tall), so Next game is always on screen */
+@media (max-height: 880px) and (max-width: 700px) {
+  .results.stack { gap: 4px !important; padding-top: 8px !important; padding-bottom: 8px !important; }
+  .results .avatar-frame { width: 78px !important; height: 78px !important; min-height: 0 !important; margin: 0 auto; }
+  .results .avatar-frame .cast, .results .avatar-frame svg { width: 100% !important; height: 100% !important; aspect-ratio: 1 / 1 !important; border-radius: 50% !important; }
+  .results .level-badge { padding: 2px 12px !important; font-size: 0.8rem !important; }
+  .results .star-line { font-size: 1.1rem !important; line-height: 1 !important; margin: 0 !important; }
+  .results .eyebrow { margin: 0 !important; }
+  .results .score-num { font-size: 2.4rem !important; line-height: 1 !important; margin: 0 !important; }
+  .results .score-break li { padding: 2px 0 !important; font-size: 0.85rem !important; }
+  .results .lede { font-size: 0.85rem !important; margin: 0 !important; }
+  .results .rank-line, .results .fine { font-size: 0.78rem !important; margin: 0 !important; }
+  .results .result-actions { gap: 6px !important; }
+  .results .result-actions .btn { min-height: 44px !important; padding: 4px 10px !important; font-size: 0.82rem !important; }
+}
