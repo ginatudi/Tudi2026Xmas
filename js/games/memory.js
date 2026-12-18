@@ -20,6 +20,7 @@
       }));
       var open = [];
       var matched = 0;
+      var attempts = 0;
       var lock = false;
       var done = false;
       var grid = Tudi.ui.el('div', { class: 'memory-grid' + (pairs > 8 ? ' memory-dense' : '') });
@@ -33,7 +34,10 @@
         if (timer) timer.stop();
         var ratio = matched / pairs;
         var left = ratio === 1 && timer ? timer.fractionLeft() : 0;
-        var pack = Tudi.score.fromRatio(ratio, left);
+        // Efficiency: perfect memory takes about 1.5 tries per pair. Four or more tries per pair is just guessing.
+        var eff = pairs / Math.max(pairs, attempts);
+        var q = Math.max(0, Math.min(1, (eff - 0.25) / 0.35));
+        var pack = Tudi.score.pack(700 * ratio * (0.3 + 0.7 * q), 300 * ratio * left * q);
         pack.timeMs = timer && timer.elapsed ? timer.elapsed() : 0;
         ctx.onFinish(pack);
       }
@@ -48,6 +52,7 @@
           open.push({ button: button, key: card.key });
           if (open.length < 2) return;
           lock = true;
+          attempts += 1;
           var a = open[0];
           var b = open[1];
           open = [];

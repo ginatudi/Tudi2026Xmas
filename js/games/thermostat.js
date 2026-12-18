@@ -30,7 +30,7 @@
       tries: 4,
       step: 0.1,
       arc: 0.4,
-      speed: [0, 0, 0, 0, 0, 160, 190, 225, 265, 310][level],
+      speed: [0, 0, 0, 0, 0, 160, 190, 225, 265, 310][level - 1],
       vary: true
     };
   }
@@ -60,8 +60,8 @@
   }
 
   function closeness(miss, level) {
-    var full = level <= 2 ? 1 : level <= 5 ? 0.3 : 0.1;
-    var zero = level <= 2 ? 7 : level <= 5 ? 2.5 : 1;
+    var full = level <= 2 ? 1 : level <= 5 ? 0.3 : 0.2;
+    var zero = level <= 2 ? 7 : level <= 5 ? 2.5 : [2.2, 2, 1.8, 1.6, 1.4][Math.min(4, level - 6)];
     if (miss <= full) return 1;
     if (miss >= zero) return 0;
     var t = (miss - full) / (zero - full);

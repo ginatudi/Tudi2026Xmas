@@ -139,7 +139,7 @@
         size: at([3, 3, 4, 4, 5, 5, 6, 6, 7, 7], level),
         scramble: at([1, 2, 0, 0, 0, 0, 0, 0, 0, 0], level),
         seconds: at([90, 75, 45, 40, 36, 32, 28, 26, 22, 20], level),
-        moveLimit: at([0, 0, 0, 0, 0, 0, 80, 60, 45, 36], level)
+        moveLimit: at([0, 0, 0, 0, 0, 0, 90, 78, 112, 100], level)
       };
     }
     if (id === 'memory') {

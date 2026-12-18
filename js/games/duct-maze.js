@@ -91,7 +91,7 @@
 
       function paint() {
         var linked = connectedCount(cells, size);
-        feedback.textContent = linked + ' / ' + cells.length + ' sections linked to the air handler.';
+        feedback.textContent = linked + ' / ' + cells.length + ' sections linked to the air handler.' + (params.moveLimit ? ' ' + Math.max(0, params.moveLimit - moves) + ' turns left.' : '');
         if (linked === cells.length && !done) {
           done = true;
           if (timer) timer.stop();

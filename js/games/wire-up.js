@@ -65,6 +65,7 @@
       var right = Tudi.ui.shuffle(wires.concat(decoys));
       var links = {};
       var done = false;
+      var wrongDrops = 0;
       var board = Tudi.ui.el('div', { class: 'wire-board' + (wires.length > 6 ? ' wire-tall' : '') });
       var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.setAttribute('class', 'wire-svg');
@@ -133,7 +134,8 @@
         if (timer) timer.stop();
         var ratio = matched() / wires.length;
         var left = complete ? (timer ? timer.fractionLeft() : 0) : 0;
-        var pack = Tudi.score.fromRatio(ratio, left);
+        var penalty = Math.min(wrongDrops * 35, 420);
+        var pack = Tudi.score.pack(Math.max(ratio ? 280 : 0, 700 * ratio - penalty), 300 * ratio * left * (1 - penalty / 700));
         pack.timeMs = timer && timer.elapsed ? timer.elapsed() : 0;
         Tudi.audio.play(ratio === 1 ? 'ok' : 'bad');
         setTimeout(function () { ctx.onFinish(pack); }, 350);
@@ -173,6 +175,7 @@
               if (links[key] === taken) delete links[key];
             });
             links[drag.id] = taken;
+            if (taken !== drag.id) wrongDrops += 1;
             Tudi.audio.play(taken === drag.id ? 'ok' : 'tap');
           }
           drag = null;

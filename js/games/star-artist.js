@@ -88,16 +88,32 @@
     };
   }
 
+  function smooth(pts) {
+    var n = pts.length, out = [];
+    for (var i = 0; i < n; i++) {
+      var a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n];
+      out.push({ x: (a.x + b.x * 2 + c.x) / 4, y: (a.y + b.y * 2 + c.y) / 4 });
+    }
+    return out;
+  }
+
+  // Count the sharp corners of a closed path. Works on the smoothed, resampled outline so
+  // shaky fingers do not add fake corners.
   function turns(pts) {
+    var n = pts.length, k = 3, delta = [], i;
+    if (n < 12) return 0;
+    for (i = 0; i < n; i++) {
+      var p0 = pts[(i + n - k) % n], p1 = pts[i], p2 = pts[(i + k) % n];
+      var a1 = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+      var a2 = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+      delta.push(Math.abs(Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1))));
+    }
     var corners = 0;
-    for (var i = 0; i < pts.length; i++) {
-      var prev = pts[(i + pts.length - 1) % pts.length];
-      var curr = pts[i];
-      var next = pts[(i + 1) % pts.length];
-      var a1 = Math.atan2(curr.y - prev.y, curr.x - prev.x);
-      var a2 = Math.atan2(next.y - curr.y, next.x - curr.x);
-      var delta = Math.abs(Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1)));
-      if (delta > 0.55) corners += 1;
+    for (i = 0; i < n; i++) {
+      if (delta[i] < 0.7) continue;
+      var top = true;
+      for (var j = -2; j <= 2; j++) if (j && delta[(i + j + n) % n] > delta[i]) top = false;
+      if (top) corners += 1;
     }
     return corners;
   }
@@ -121,8 +137,8 @@
         }
       }
     });
-    var shape = Math.max(0, Math.min(1, 1 - best / 0.62));
-    var corners = turns(drawn);
+    var shape = Math.max(0, Math.min(1, 1 - (best - 0.03) / 0.26));
+    var corners = turns(smooth(bestPts));
     var expected = points * 2;
     if (Math.abs(corners - expected) > 4) shape *= 0.72;
     return { match: shape, reference: reference, aligned: bestPts, corners: corners, distance: best };
