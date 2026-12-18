@@ -249,7 +249,7 @@
     id: 'whodunit',
     title: 'Holiday Whodunit',
     tag: 'quick',
-    description: 'Read the evidence, clear the innocent, and accuse the culprit.',
+    description: 'Search the crime scene, find the evidence, and accuse the culprit.',
     icon: '🔍',
     accent: '#6d4ea8',
     start: function (container, ctx) {
@@ -264,11 +264,10 @@
       var maxOpen = level >= 3 ? Math.max(3, mystery.clues.length - 1) : mystery.clues.length;
       var timer = ctx.countUp ? ctx.countUp(params.seconds || 50) : null;
       var ui = Tudi.ui;
-      var status = ui.el('p', { class: 'feedback wd-status', 'aria-live': 'polite', text: 'Tap the photos to inspect the evidence, then pick a suspect.' });
+      var status = ui.el('p', { class: 'feedback wd-status', 'aria-live': 'polite', text: 'Search the room. Tap the glowing objects.' });
       var notebook = ui.el('div', { class: 'wd-notebook' }, [ui.el('p', { class: 'wd-note-empty', text: 'Tap an evidence tag to read it. Careful: you can only read some of them.' })]);
       var suspectRow = ui.el('div', { class: 'wd-suspects' });
-      var clueRow = ui.el('div', { class: 'wd-clues' });
-      var actionRow = ui.el('div', { class: 'wd-actions' });
+            var actionRow = ui.el('div', { class: 'wd-actions' });
       var clearBtn = ui.el('button', { type: 'button', class: 'btn btn-ghost btn-small', text: 'Rule out', disabled: 'disabled' });
       var accuseBtn = ui.el('button', { type: 'button', class: 'btn btn-primary', text: 'Accuse!', disabled: 'disabled' });
       actionRow.appendChild(clearBtn);
@@ -307,7 +306,7 @@
       });
       accuseBtn.addEventListener('click', function () {
         if (!picked || dead) return;
-        if (!opened && !showMark) { status.textContent = 'Read at least one piece of evidence first.'; Tudi.audio.play('bad'); return; }
+        if (!opened && !showMark) { status.textContent = 'Inspect at least one piece of evidence first.'; Tudi.audio.play('bad'); return; }
         var person = mystery.suspects.filter(function (x) { return x.id === picked; })[0];
         var correct = person.id === mystery.guilty;
         var name = culprit().name;
@@ -340,30 +339,62 @@
         suspectRow.appendChild(card);
       });
 
-      clueRow.classList.add('wd-photos');
-      clueRow.setAttribute('data-n', String(mystery.clues.length));
+      // Crime scene: tap the objects in the room to inspect them. Yellow numbered tents mark evidence.
+      var scene = ui.el('div', { class: 'wd-scene' }, [
+        ui.el('div', { class: 'wd-tape wd-tape-top', text: 'CRIME SCENE · DO NOT CROSS · CRIME SCENE · DO NOT CROSS' }),
+        ui.el('div', { class: 'wd-floor' }),
+        ui.el('div', { class: 'wd-tape wd-tape-bot', text: 'CRIME SCENE · DO NOT CROSS · CRIME SCENE · DO NOT CROSS' })
+      ]);
+      var readout = ui.el('div', { class: 'wd-readout' }, [
+        ui.el('b', { class: 'wd-rtitle', text: '🔍 Tap the glowing things in the room' }),
+        ui.el('span', { class: 'wd-rtext', text: 'Inspect the evidence, then decide who did it.' })
+      ]);
+      var slots = [];
+      [22, 52, 80].forEach(function (y) { [13, 36, 60, 84].forEach(function (x) { slots.push([x + (Math.random() * 6 - 3), y + (Math.random() * 6 - 3)]); }); });
+      slots = ui.shuffle(slots);
+      var DECOYS = ['🪴', '🧸', '🎄', '📦', '🕯️', '🛋️', '🧦', '🎁'];
+      var decoyPick = ui.shuffle(DECOYS).slice(0, Math.min(3, slots.length - mystery.clues.length));
+      function place(node, slot) { node.style.left = slot[0] + '%'; node.style.top = slot[1] + '%'; }
+      function show(title, text) {
+        readout.querySelector('.wd-rtitle').textContent = title;
+        readout.querySelector('.wd-rtext').textContent = text;
+        readout.classList.remove('is-new'); void readout.offsetWidth; readout.classList.add('is-new');
+      }
       mystery.clues.forEach(function (clue, index) {
-        var tag = ui.el('button', { type: 'button', class: 'wd-photo', 'aria-expanded': 'false' }, [
-          ui.el('span', { class: 'wd-pic', text: clue.icon }),
-          ui.el('span', { class: 'wd-ctitle', text: 'Evidence ' + (index + 1) }),
-          ui.el('span', { class: 'wd-ctext', text: clue.text })
+        var spot = ui.el('button', { type: 'button', class: 'wd-spot is-clue', 'aria-label': 'Inspect ' + clue.title }, [
+          ui.el('span', { class: 'wd-spot-pic', text: clue.icon })
         ]);
-        tag.addEventListener('click', function () {
-          if (dead || tag.classList.contains('is-open')) return;
+        place(spot, slots[index]);
+        spot.addEventListener('click', function () {
+          if (dead) return;
+          if (spot.classList.contains('is-open')) { show('Evidence ' + spot.dataset.num + ' · ' + clue.title, clue.text); return; }
           if (opened >= maxOpen) { status.textContent = 'You can only inspect ' + maxOpen + ' pieces of evidence. Pick your suspect!'; Tudi.audio.play('bad'); return; }
-          tag.classList.add('is-open');
-          tag.setAttribute('aria-expanded', 'true');
-          tag.querySelector('.wd-ctitle').textContent = clue.title;
           opened += 1;
+          spot.dataset.num = String(opened);
+          spot.classList.add('is-open');
+          spot.appendChild(ui.el('i', { class: 'wd-num', text: String(opened) }));
+          show('Evidence ' + opened + ' · ' + clue.title, clue.text);
           status.textContent = opened < maxOpen ? 'Evidence left to inspect: ' + (maxOpen - opened) + '. Or pick a suspect.' : 'No more evidence. Who did it?';
           Tudi.audio.play('tap');
         });
-        clueRow.appendChild(tag);
+        scene.appendChild(spot);
+      });
+      decoyPick.forEach(function (emoji, i) {
+        var d = ui.el('button', { type: 'button', class: 'wd-spot is-decoy', 'aria-label': 'Look at ' + emoji }, [ui.el('span', { class: 'wd-spot-pic', text: emoji })]);
+        place(d, slots[mystery.clues.length + i]);
+        d.addEventListener('click', function () {
+          if (dead) return;
+          d.classList.add('is-checked');
+          show('Nothing here', 'Just a ' + emoji + '. Not a clue. Keep looking!');
+          Tudi.audio.play('tap');
+        });
+        scene.appendChild(d);
       });
 
       container.appendChild(ui.el('div', { class: 'stack fit-game wd-game' }, [
         ui.el('div', { class: 'wd-head' }, [ui.el('span', { class: 'wd-file', text: 'CASE FILE' }), ui.el('h2', { class: 'wd-question', text: mystery.question })]),
-        clueRow,
+        scene,
+        readout,
         suspectRow,
         actionRow,
         status

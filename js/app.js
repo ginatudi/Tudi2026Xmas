@@ -709,7 +709,6 @@
       ]),
       ui.el('button', { type: 'button', class: 'btn btn-primary btn-giant', text: 'Play', onClick: function () { startRun(0); } }),
       ui.el('button', { type: 'button', class: 'btn btn-ghost', text: 'Quick run · 4', onClick: function () { startRun(4); } }),
-      candyBanner(player),
       (Tudi.duels && Tudi.duels.enabled()) ? ui.el('button', { type: 'button', class: 'btn btn-duel', onClick: function () { Tudi.duels.open(); } }, [
         ui.el('span', { text: '⚔️ Duel a friend' }), ui.el('small', { text: 'Play live on two phones' })
       ]) : null,
@@ -724,7 +723,6 @@
     games.forEach(function (game) { grid.appendChild(gameTile(player, game)); });
     return ui.el('div', { class: 'stack' }, [
       ui.el('h1', { text: 'Games' }),
-      candyBanner(player),
       grid
     ]);
   }
@@ -929,16 +927,9 @@
       ui.el('button', { type: 'button', class: 'btn btn-ghost', text: 'Back', onClick: function () { go('hub'); } }),
       ui.el('h1', { text: 'Host' }),
       partyPanel(),
-      ui.el('h2', { class: 'host-sub', text: 'Candy jar' }),
-      ui.el('p', { class: 'fine', text: 'Guesses stay hidden until you reveal the real count.' }),
-      count,
-      ui.el('label', { class: 'field', text: 'Actual count' }, [actual]),
-      checkBtn,
-      revealBtn,
-      message,
-      stage,
-      resetBtn,
+      ui.el('h2', { class: 'host-sub', text: 'Host PIN' }),
       ui.el('label', { class: 'field', text: 'Host PIN' }, [pinChange]),
+      message,
       pinBtn,
       playersPanel()
     ]);

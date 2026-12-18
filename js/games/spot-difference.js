@@ -619,8 +619,8 @@
         if (timer) timer.stop();
         var ratio = total ? foundCount / total : 0;
         var left = ratio > 0 && timer ? timer.fractionLeft() : 0;
-        var accuracy = Math.max(0, Math.min(700, Math.round(700 * ratio - wrong * 50)));
-        var speed = Math.round(Math.min(300, 300 * ratio * left));
+        var accuracy = Math.max(0, Math.min(700, Math.round(700 * ratio - wrong * 90)));
+        var speed = Math.round(Math.min(300, 300 * ratio * left * left));
         var pack = Tudi.score.pack(accuracy, speed);
         pack.timeMs = timer && timer.elapsed ? timer.elapsed() : 0;
         setTimeout(function () { ctx.onFinish(pack); }, 380);

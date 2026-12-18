@@ -113,9 +113,12 @@
       function finish() {
         if (!alive) return;
         alive = false;
-        var goal = Math.max(6, params.seconds * 0.55);
-        var accuracy = Math.max(0, Math.min(700, (points / (goal * 1.25)) * 700 - coal * 70));
-        var speed = Math.max(0, Math.min(300, Math.min(1, bestStreak / 12) * 300 - coal * 20));
+        // Score against what actually fell: you need most of the snow, and every coal hurts.
+        var coalShare = Math.min(0.75, params.coal || 0);
+        var expected = Math.max(8, params.seconds * 60 * (params.spawn || 0.045) * (1 - coalShare));
+        var target = expected * ((ctx.level || 1) <= 3 ? 0.7 : 0.5);
+        var accuracy = Math.max(0, Math.min(700, ((points - coal * 3) / target) * 700));
+        var speed = Math.max(0, Math.min(300, ((caught / expected - 0.25) / 0.4) * 300 - coal * 15));
         ctx.onFinish(Tudi.score.pack(accuracy, speed));
       }
 
@@ -278,7 +281,7 @@
               scoreEl.textContent = 'Snow ' + caught + ' · coal ' + coal;
             } else {
               caught += 1; streak += 1; bestStreak = Math.max(bestStreak, streak);
-              var gain = (flake.gold ? 3 : 1) + (streak >= 10 ? 2 : streak >= 5 ? 1 : 0);
+              var gain = flake.gold ? 2 : 1;
               points += gain;
               floaters.push({ x: x, y: y - 10, t: 0.8, text: '+' + gain, c: flake.gold ? '#ffd24a' : '#e6f6ff' });
               scoreEl.textContent = 'Snow ' + caught + ' · coal ' + coal + (streak >= 5 ? ' · streak x' + streak : '');
@@ -330,7 +333,7 @@
       }
 
       container.appendChild(Tudi.ui.el('div', { class: 'stack' }, [
-        Tudi.ui.el('p', { class: 'prompt', text: 'Catch snow. Gold flakes = 3 points. Dodge the coal!' }),
+        Tudi.ui.el('p', { class: 'prompt', text: 'Catch snow. Gold flakes = 2 points. Each coal costs you 3!' }),
         scoreEl,
         Tudi.ui.el('div', { class: 'snow-stage' }, [canvas]),
         tiltBtn

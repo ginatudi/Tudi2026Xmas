@@ -71,7 +71,6 @@
       }
       steps.push(podium('Overall champions', top, function (p) { return ui.formatScore(p.score) + ' pts'; }));
       if (duels.length) steps.push(podium('Duel champions', duels.slice(0, 3).map(function (d) { return { name: d.name, avatar: null, wins: d.wins }; }), function (p) { return p.wins + (p.wins === 1 ? ' win' : ' wins'); }));
-      if (jar.length) steps.push(podium('Candy jar: closest to ' + jar[0].actual, jar.slice(0, 3), function (p) { return 'guessed ' + p.value; }));
       var idx = 0;
       var stage = ui.el('div', { class: 'pt-stage' });
       var next = ui.el('button', { type: 'button', class: 'btn btn-primary btn-xl', text: steps.length > 1 ? 'Next ▶' : 'Close' });

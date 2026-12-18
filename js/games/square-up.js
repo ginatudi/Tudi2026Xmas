@@ -148,10 +148,70 @@
       for (var slot = 0; slot < n; slot++) {
         (function (slotIndex) {
           var b = Tudi.ui.el('button', { type: 'button', class: 'pz-tile', 'aria-label': 'Tile ' + (slotIndex + 1) });
-          b.addEventListener('click', function () { tap(slotIndex); });
+          wireDrag(b, slotIndex);
           board.appendChild(b);
           cells.push(b);
         })(slot);
+      }
+
+      // Drag a tile onto another to swap them, or tap one then another. Any tile can move.
+      function cellAt(x, y, skip) {
+        for (var i = 0; i < cells.length; i++) {
+          if (i === skip) continue;
+          var r = cells[i].getBoundingClientRect();
+          if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return i;
+        }
+        return -1;
+      }
+      function wireDrag(btn, slotIndex) {
+        var startX = 0, startY = 0, dragging = false, pid = null;
+        btn.setAttribute('draggable', 'false');
+        btn.addEventListener('dragstart', function (e) { e.preventDefault(); });
+        btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        btn.addEventListener('pointerdown', function (e) {
+          if (dead) return;
+          pid = e.pointerId; startX = e.clientX; startY = e.clientY; dragging = false;
+          try { btn.setPointerCapture(pid); } catch (err) { /* ignore */ }
+        });
+        btn.addEventListener('pointermove', function (e) {
+          if (e.pointerId !== pid || dead) return;
+          var dx = e.clientX - startX, dy = e.clientY - startY;
+          if (!dragging && Math.hypot(dx, dy) > 8) {
+            dragging = true;
+            selected = -1;
+            btn.classList.add('is-drag');
+          }
+          if (dragging) {
+            var br = board.getBoundingClientRect();
+            // keep the dragged tile inside the board frame
+            var r = btn.getBoundingClientRect();
+            var cx = r.left - (btn._dx || 0), cy = r.top - (btn._dy || 0);
+            var nx = Math.max(br.left - cx, Math.min(br.right - r.width - cx, dx));
+            var ny = Math.max(br.top - cy, Math.min(br.bottom - r.height - cy, dy));
+            btn._dx = nx; btn._dy = ny;
+            btn.style.transform = 'translate(' + nx + 'px,' + ny + 'px) scale(1.08)';
+            var over = cellAt(e.clientX, e.clientY, slotIndex);
+            cells.forEach(function (c, i) { c.classList.toggle('is-over', i === over && i !== slotIndex); });
+          }
+        });
+        function end(e) {
+          if (e.pointerId !== pid) return;
+          pid = null;
+          try { btn.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+          cells.forEach(function (c) { c.classList.remove('is-over'); });
+          if (dragging) {
+            var target = e.type === 'pointerup' ? cellAt(e.clientX, e.clientY, slotIndex) : -1;
+            btn.classList.remove('is-drag');
+            btn.style.transform = '';
+            btn._dx = 0; btn._dy = 0;
+            dragging = false;
+            if (target >= 0 && target !== slotIndex) swap(slotIndex, target);
+            return;
+          }
+          if (e.type === 'pointerup') tap(slotIndex);
+        }
+        btn.addEventListener('pointerup', end);
+        btn.addEventListener('pointercancel', end);
       }
 
       function draw(slotIndex) {
@@ -172,19 +232,22 @@
         status.textContent = okCount + ' of ' + n + ' in place · ' + swaps + ' swaps';
         return okCount;
       }
-      function tap(slotIndex) {
-        if (dead || right(slotIndex)) return;
-        if (selected < 0) { selected = slotIndex; Tudi.audio.play('tap'); paint(); return; }
-        if (selected === slotIndex) { selected = -1; paint(); return; }
-        var a = selected;
-        var t = order[a]; order[a] = order[slotIndex]; order[slotIndex] = t;
+      function swap(a, b) {
+        if (dead || a === b) return;
+        var t = order[a]; order[a] = order[b]; order[b] = t;
         selected = -1;
         swaps += 1;
-        var placed = right(a) || right(slotIndex);
+        var placed = right(a) || right(b);
         Tudi.audio.play(placed ? 'good' : 'tap');
         var okCount = paint();
-        if (placed) { cells[slotIndex].classList.add('pz-pop'); cells[a].classList.add('pz-pop'); }
+        if (placed) { cells[a].classList.add('pz-pop'); cells[b].classList.add('pz-pop'); }
         if (okCount === n) finish(true);
+      }
+      function tap(slotIndex) {
+        if (dead) return;
+        if (selected < 0) { selected = slotIndex; Tudi.audio.play('tap'); paint(); return; }
+        if (selected === slotIndex) { selected = -1; paint(); return; }
+        swap(selected, slotIndex);
       }
       function finish(done) {
         if (dead) return;
@@ -202,7 +265,7 @@
       }
 
       container.appendChild(Tudi.ui.el('div', { class: 'stack fit-game' }, [
-        Tudi.ui.el('p', { class: 'prompt', text: hints ? 'Tap two tiles to swap. The little number is the spot it belongs in (left to right, top to bottom).' : 'Tap a tile, then tap another to swap them.' }),
+        Tudi.ui.el('p', { class: 'prompt', text: hints ? 'Drag a tile onto another to swap. The little number is the spot it belongs in (left to right, top to bottom).' : 'Drag a tile onto another to swap them.' }),
         Tudi.ui.el('div', { class: 'pz-top' }, [status, thumb]),
         Tudi.ui.el('div', { class: 'pz-board-wrap' }, [board])
       ]));

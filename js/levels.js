@@ -98,7 +98,7 @@
     'star-artist': how('Look at the star, then draw it.', 'sketch'),
     'candy-jar': how('Guess how many candies are in the jar.', 'tap'),
     'spot-difference': how('Tap what changed in the bottom picture.', 'tap'),
-    'square-up': how('Drag the shapes into the square.', 'maze'),
+    'square-up': how('Drag tiles to rebuild the picture.', 'maze'),
     'picture-groups': how('Tap pictures that belong together.', 'tap'),
     'whodunit': how('Read the clues. Tap who did it.', 'tap'),
     'avatar-dash': how('Tap to jump, tap again to double jump. Land on gremlins!', 'tap'),
@@ -233,9 +233,9 @@
     }
     if (id === 'spot-difference') {
       return {
-        count: at([3, 3, 5, 5, 5, 7, 8, 8, 9, 9], level),
-        subtle: level >= 6,
-        seconds: at([40, 36, 48, 44, 40, 62, 58, 54, 50, 46], level)
+        count: at([4, 4, 5, 5, 6, 7, 8, 8, 9, 9], level),
+        subtle: level >= 5,
+        seconds: at([32, 30, 36, 34, 34, 44, 42, 40, 38, 36], level)
       };
     }
     if (id === 'square-up') {
@@ -712,7 +712,7 @@
       pics['guess-office'] = '<rect width="160" height="120" rx="16" fill="#fff7f4"/><rect x="30" y="14" width="100" height="58" rx="8" fill="#d7e6f5"/>' + em('🏢', 80, 56, 34) + lab('WHICH OFFICE IS THIS?', 80, 12, '#A21C37', 8) +
         '<rect class="demo-pick" x="28" y="82" width="50" height="22" rx="8" fill="#A21C37"/>' + lab('Tampa', 53, 97, '#fff', 9) + '<rect x="84" y="82" width="50" height="22" rx="8" fill="#fff" stroke="#c9a3a8"/>' + lab('Pittsburgh', 109, 97, '#5a1a28', 8) + finger(120, 112, 53, 92);
       pics['star-artist'] = scenes['star-artist'] + em('⭐', 80, 66, 30) + lab('DRAW THE STAR', 80, 14, '#F5C518', 9);
-      pics['square-up'] = scenes['square-up'] + lab('FIT THE SHAPES IN THE SQUARE', 80, 114, '#9fd4ff', 7.5);
+      pics['square-up'] = scenes['square-up'] + lab('DRAG TILES TO REBUILD', 80, 114, '#9fd4ff', 7.5);
       var body = pics[id] || scenes[id] || scenes[kind] || scenes['guess-red'];
       return '<svg class="howto-svg demo-' + (id || kind || 'tap') + '" viewBox="0 0 160 120" aria-hidden="true">' + body + '</svg>';
     }

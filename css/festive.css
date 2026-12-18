@@ -1278,3 +1278,57 @@ body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-i
 .timer-fill { box-shadow: 0 0 12px rgba(127,196,255,0.6); }
 .mascot-dock { border-radius: 50% !important; overflow: hidden; width: 44px !important; height: 44px !important; box-shadow: 0 0 0 2px rgba(127,196,255,0.8), 0 0 12px rgba(127,196,255,0.45); }
 .mascot-dock .buddy-fig, .mascot-dock svg { width: 100%; height: 100%; }
+
+/* Memory: cards keep their size when flipped */
+.memory-card { overflow: hidden; min-width: 0; padding: 0 !important; display: flex; align-items: center; justify-content: center; }
+.memory-card svg { width: 70% !important; height: 70% !important; max-height: none !important; flex: none; }
+.memory-card .memory-back { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+
+/* Whodunit crime scene */
+.wd-scene { position: relative; height: 215px; border-radius: 12px; overflow: hidden; border: 2px solid #2b1a08; background: linear-gradient(180deg, #5b3d22 0 46%, #3a2412 46% 100%); box-shadow: inset 0 0 30px rgba(0,0,0,0.55); flex: none; }
+.wd-floor { position: absolute; left: 0; right: 0; top: 46%; bottom: 0; background: repeating-linear-gradient(90deg, rgba(0,0,0,0.18) 0 2px, transparent 2px 46px); pointer-events: none; }
+.wd-tape { position: absolute; left: -10%; right: -10%; height: 16px; background: repeating-linear-gradient(115deg, #f5c518 0 14px, #1a1a1a 14px 28px); color: #1a1a1a; font: 800 0.55rem var(--font-display); letter-spacing: 0.12em; white-space: nowrap; overflow: hidden; line-height: 16px; z-index: 3; pointer-events: none; }
+.wd-tape-top { top: 4px; transform: rotate(-1.5deg); }
+.wd-tape-bot { bottom: 4px; transform: rotate(1.2deg); }
+.wd-spot { position: absolute; transform: translate(-50%, -50%); width: 52px; height: 52px; min-height: 0; padding: 0; border: 0; background: radial-gradient(circle, rgba(255,255,255,0.08), transparent 70%); border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 2; }
+.wd-spot-pic { font-size: 2rem; line-height: 1; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.6)); }
+.wd-spot.is-clue:not(.is-open)::after, .wd-spot.is-decoy:not(.is-checked)::after { content: ''; position: absolute; inset: 2px; border-radius: 50%; border: 2px solid rgba(255,230,120,0.9); box-shadow: 0 0 14px rgba(255,230,120,0.8); animation: wdPulse 1.6s ease-in-out infinite; }
+.wd-spot.is-decoy.is-checked { opacity: 0.45; }
+@keyframes wdPulse { 0%, 100% { transform: scale(0.82); opacity: 0.35; } 50% { transform: scale(1.08); opacity: 1; } }
+.wd-spot.is-open { background: radial-gradient(circle, rgba(245,197,24,0.35), transparent 70%); }
+.wd-num { position: absolute; top: -2px; right: -2px; min-width: 22px; height: 22px; border-radius: 6px 6px 3px 3px; background: #f5c518; color: #1a1a1a; font: 800 0.8rem/22px var(--font-display); text-align: center; font-style: normal; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+.wd-readout { padding: 8px 12px; border-radius: 10px; background: #fff8ea; color: #2a1d10; border-left: 6px solid #c4162e; box-shadow: 0 4px 8px rgba(0,0,0,0.4); min-height: 62px; display: flex; flex-direction: column; gap: 2px; flex: none; }
+.wd-readout.is-new { animation: cardPop 0.28s ease; }
+.wd-rtitle { font: 800 0.85rem var(--font-display); color: #8E1838; }
+.wd-rtext { font-size: 0.85rem; line-height: 1.25; }
+.wd-readout, .wd-scene { width: 100%; align-self: stretch; box-sizing: border-box; }
+.stack:has(> .memory-grid) { width: 100%; align-self: stretch; box-sizing: border-box; }
+.memory-grid { width: 100%; box-sizing: border-box; }
+body[data-view="play"] #screen { align-items: stretch; }
+body[data-view="play"] #screen > .play { width: 100%; box-sizing: border-box; }
+.app > #screen { width: 100%; box-sizing: border-box; }
+
+/* Picture puzzle drag */
+.pz-board, .pz-tile { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pz-tile { -webkit-user-drag: none; }
+.pz-tile.is-drag { z-index: 20; transition: none; box-shadow: 0 12px 24px rgba(0,0,0,0.6); outline: 3px solid #F5C518; }
+.pz-tile.is-over { outline: 3px dashed #7fc4ff; outline-offset: -3px; }
+.pz-board { position: relative; overflow: hidden; }
+
+/* Leaderboard with buddies: compact round faces, tidy rows */
+.lb-row { display: flex !important; align-items: center; gap: 10px; padding: 8px 12px !important; min-height: 0; }
+.lb-row .rank { width: 2.2em; flex: none; text-align: center; }
+.lb-row .avatar-frame, .lb-row .avatar-frame-sm { width: 48px !important; height: 48px !important; min-height: 0 !important; flex: none; border-radius: 50% !important; overflow: hidden; padding: 0 !important; box-shadow: 0 0 0 2px rgba(127,196,255,0.8), 0 0 10px rgba(127,196,255,0.4) !important; }
+.lb-row .avatar-frame .cast, .lb-row .avatar-frame svg, .lb-row .avatar-frame .buddy-fig { width: 100% !important; height: 100% !important; aspect-ratio: 1; }
+.lb-row .player-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.lb-row .player-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.lb-score { flex: none; font-size: 1.05rem; color: #cfe6ff !important; }
+.lb-row .rank { color: #F5C518 !important; }
+.lb-podium { display: flex; gap: 8px; min-height: 0 !important; align-items: flex-end; margin-bottom: 10px; }
+.podium-slot { flex: 1; min-width: 0; }
+.podium-slot .cast, .podium-slot .buddy-fig { width: 82px !important; height: 82px !important; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px rgba(127,196,255,0.85), 0 0 14px rgba(127,196,255,0.5); }
+.podium-1 .cast, .podium-1 .buddy-fig { width: 104px !important; height: 104px !important; box-shadow: 0 0 0 3px #F5C518, 0 0 22px rgba(245,197,24,0.7); }
+.podium-slot svg { width: 100%; height: 100%; display: block; }
+.podium-step { text-align: center; padding: 4px 2px; min-height: 0; }
+.podium-name { margin: 0; font-weight: 800; font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.podium-step .fine { margin: 0; font-size: 0.75rem; }
