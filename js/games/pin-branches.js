@@ -74,6 +74,23 @@
       var pointers = {};
       var gestureMoved = false;
       var pinchDist = 0;
+      var MAXZ = 5;
+      function clampView() {
+        var w = stage.clientWidth, h = stage.clientHeight;
+        view.x = Math.max(w - w * view.s, Math.min(0, view.x));
+        view.y = Math.max(h - h * view.s, Math.min(0, view.y));
+      }
+      function zoomAt(cx, cy, ns) {
+        var rect = stage.getBoundingClientRect();
+        var px = cx - rect.left, py = cy - rect.top;
+        ns = Math.max(1, Math.min(MAXZ, ns));
+        var ratio = ns / view.s;
+        view.x = px - (px - view.x) * ratio;
+        view.y = py - (py - view.y) * ratio;
+        view.s = ns;
+        clampView();
+        applyView();
+      }
       function applyView() {
         world.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.s + ')';
       }
@@ -188,6 +205,8 @@
             label: labelFor(dist, ctx.difficulty.pinFull, ctx.difficulty.pinZero)
           });
           draft = null;
+          view.x = 0; view.y = 0; view.s = 1;
+          applyView();
           step += 1;
           Tudi.audio.play('tap');
           showPrompt();
@@ -227,10 +246,9 @@
           var a = pointers[ids[0]];
           var b = pointers[ids[1]];
           var dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
-          view.s = Math.max(1, Math.min(3.2, view.s * (dist / pinchDist)));
+          zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, view.s * (dist / pinchDist));
           pinchDist = dist;
           gestureMoved = true;
-          applyView();
           return;
         }
         var dx = event.clientX - point.x;
@@ -239,6 +257,7 @@
           gestureMoved = true;
           view.x += dx;
           view.y += dy;
+          clampView();
           applyView();
         }
         point.x = event.clientX;
@@ -253,6 +272,26 @@
         }
         if (Object.keys(pointers).length === 0) gestureMoved = false;
       }
+      stage.addEventListener('wheel', function (event) {
+        event.preventDefault();
+        zoomAt(event.clientX, event.clientY, view.s * (event.deltaY < 0 ? 1.25 : 0.8));
+      }, { passive: false });
+      var zoomBox = Tudi.ui.el('div', { class: 'map-zoom' });
+      zoomBox.style.cssText = 'position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px;z-index:5';
+      [['+', 1.5, 'Zoom in'], ['\u2212', 1 / 1.5, 'Zoom out']].forEach(function (z) {
+        var b = Tudi.ui.el('button', { type: 'button', text: z[0], 'aria-label': z[2] });
+        b.style.cssText = 'width:40px;height:40px;border-radius:12px;border:0;font-size:1.5rem;font-weight:800;background:rgba(255,255,255,.92);color:#16314a;box-shadow:0 2px 8px rgba(0,0,0,.3)';
+        ['pointerdown', 'pointerup', 'pointercancel'].forEach(function (t) {
+          b.addEventListener(t, function (e) { e.stopPropagation(); });
+        });
+        b.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var r = stage.getBoundingClientRect();
+          zoomAt(r.left + r.width / 2, r.top + r.height / 2, view.s * z[1]);
+        });
+        zoomBox.appendChild(b);
+      });
+      stage.appendChild(zoomBox);
       stage.addEventListener('pointerup', endPointer);
       stage.addEventListener('pointercancel', endPointer);
 
