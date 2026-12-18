@@ -430,29 +430,61 @@
       });
 
       var list = ui.el('div', { class: 'player-list' });
-      var here = Tudi.storage.listPlayers();
-      here.forEach(function (player) {
-        var main = ui.el('button', { type: 'button', class: 'player-main' }, [
-          avatarFrame(player.avatar, 'avatar-frame-sm'),
-          ui.el('span', { class: 'player-meta' }, [
-            ui.el('span', { class: 'player-name', text: player.name }),
-            ui.el('span', { class: 'fine', text: ageLine(player) + ' · ' + ui.formatScore(Tudi.storage.total(player)) + ' pts' })
-          ])
-        ]);
-        main.addEventListener('click', function () {
-          if (!player.pin) { enterAs(player); return; }
-          askCode(player).then(function (code) {
-            if (code == null) return;
-            if (code === player.pin) enterAs(player);
-            else ui.modal({ title: 'Not quite', body: 'That code does not match.', confirmLabel: 'OK', cancelLabel: null });
-          });
+      var listWrap = ui.el('div', { class: 'stack' }, [ui.el('p', { class: 'opt-label', text: 'Or tap your name' }), list]);
+      function pickName(name) {
+        n2.value = name;
+        e2.textContent = 'Now type the 4 secret numbers for ' + name + '.';
+        c2.value = '';
+        c2.focus();
+      }
+      function paintList(remote) {
+        list.innerHTML = '';
+        var here = Tudi.storage.listPlayers();
+        var seen = {};
+        var entries = [];
+        here.forEach(function (player) { seen[Tudi.storage.nameKey(player.name)] = true; entries.push({ player: player, local: true }); });
+        Object.keys(remote || {}).forEach(function (id) {
+          var r = remote[id];
+          if (!r || !r.name) return;
+          var key = Tudi.storage.nameKey(r.name);
+          if (seen[key]) return;
+          seen[key] = true;
+          entries.push({ player: r, local: false });
         });
-        list.appendChild(ui.el('div', { class: 'player-row' }, [main]));
-      });
+        entries.sort(function (x, y) { return String(x.player.name).toLowerCase() < String(y.player.name).toLowerCase() ? -1 : 1; });
+        listWrap.hidden = !entries.length;
+        entries.forEach(function (entry) {
+          var player = entry.player;
+          var total = entry.local ? Tudi.storage.total(player) : (function () { var t = 0; Object.keys(player.scores || {}).forEach(function (g) { t += (player.scores[g] && player.scores[g].best) || 0; }); return t; })();
+          var main = ui.el('button', { type: 'button', class: 'player-main' }, [
+            avatarFrame(player.avatar, 'avatar-frame-sm'),
+            ui.el('span', { class: 'player-meta' }, [
+              ui.el('span', { class: 'player-name', text: player.name }),
+              ui.el('span', { class: 'fine', text: ageLine(player) + ' \u00b7 ' + ui.formatScore(total) + ' pts' })
+            ])
+          ]);
+          main.addEventListener('click', function () {
+            if (!entry.local) { pickName(player.name); return; }
+            if (!player.pin) { enterAs(player); return; }
+            askCode(player).then(function (code) {
+              if (code == null) return;
+              if (code === player.pin) enterAs(player);
+              else ui.modal({ title: 'Not quite', body: 'That code does not match.', confirmLabel: 'OK', cancelLabel: null });
+            });
+          });
+          list.appendChild(ui.el('div', { class: 'player-row' }, [main]));
+        });
+      }
+      paintList(Tudi.net && Tudi.net.remotePlayers ? Tudi.net.remotePlayers() : {});
+      if (Tudi.net && Tudi.net.get) {
+        Tudi.net.get('/players').then(function (remote) {
+          if (remote && typeof remote === 'object' && document.body.contains(list)) paintList(remote);
+        });
+      }
       panel = ui.el('section', { class: 'panel' }, [
         ui.el('h2', { text: 'Welcome back' }),
         f2,
-        here.length ? ui.el('div', { class: 'stack' }, [ui.el('p', { class: 'opt-label', text: 'Or tap your name on this device' }), list]) : null
+        listWrap
       ]);
     }
 
@@ -672,6 +704,15 @@
       if (!scoreEntry(games[n])) { freshAt = n; break; }
     }
     if (freshAt >= 0) next = freshAt;
+    if (next >= games.length) {
+      // Circle back: keep going until every game has been played at least once.
+      var inRun = {};
+      games.forEach(function (g) { inRun[g.id] = true; });
+      var left = eligibleRunGames().filter(function (g) { return !scoreEntry(g) && !inRun[g.id]; });
+      if (left.length) {
+        mixByTag(left, true).forEach(function (g) { games.push(g); });
+      }
+    }
     state.run.index = next;
     if (state.run.index >= games.length) showFinale();
     else showIntro();
